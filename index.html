@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NutriCue — AI-Driven Personalized Nutrition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #F7F3EC;
+    --sage: #5C7A5A;
+    --sage-light: #8BAD89;
+    --sage-dark: #3D5C3B;
+    --terracotta: #C4623A;
+    --sand: #D4B896;
+    --dark: #1C2B1A;
+    --text: #2E3D2C;
+    --text-muted: #6B7F6A;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(247,243,236,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(92,122,90,0.15);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--sage-dark); letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--terracotta); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-muted);
+    font-size: 0.9rem; font-weight: 500; letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--sage); }
+  .nav-cta {
+    background: var(--sage); color: white;
+    padding: 0.6rem 1.6rem; border-radius: 50px;
+    font-size: 0.88rem; font-weight: 500;
+    text-decoration: none; transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--sage-dark); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center; padding: 7rem 4rem 4rem;
+    gap: 3rem; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; right: -100px; top: -100px;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,173,137,0.2) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(92,122,90,0.12); color: var(--sage-dark);
+    padding: 0.4rem 1rem; border-radius: 50px;
+    font-size: 0.8rem; font-weight: 500; margin-bottom: 1.5rem;
+    border: 1px solid rgba(92,122,90,0.2);
+  }
+  .hero-badge span { display: inline-block; width: 7px; height: 7px; background: var(--terracotta); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 900; line-height: 1.1;
+    color: var(--dark); margin-bottom: 1.5rem;
+  }
+  .hero-title em { color: var(--terracotta); font-style: italic; }
+  .hero-sub {
+    font-size: 1.05rem; color: var(--text-muted);
+    line-height: 1.7; max-width: 480px; margin-bottom: 2.5rem;
+  }
+  .hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--sage); color: white;
+    padding: 0.85rem 2rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500; text-decoration: none;
+    transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem;
+  }
+  .btn-primary:hover { background: var(--sage-dark); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(92,122,90,0.3); }
+  .btn-outline {
+    border: 1.5px solid var(--sage); color: var(--sage);
+    padding: 0.85rem 2rem; border-radius: 50px;
+    font-size: 0.95rem; font-weight: 500; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: rgba(92,122,90,0.08); }
+
+  /* Hero Visual */
+  .hero-visual { position: relative; display: flex; justify-content: center; }
+  .phone-card {
+    background: white; border-radius: 28px;
+    padding: 2rem; width: 300px;
+    box-shadow: 0 30px 80px rgba(28,43,26,0.15);
+    position: relative; z-index: 2;
+    animation: float 4s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .phone-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1.5rem; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--sage-light), var(--sage)); }
+  .phone-header h4 { font-size: 0.9rem; font-weight: 600; color: var(--dark); }
+  .phone-header p { font-size: 0.75rem; color: var(--text-muted); }
+  .meal-tag { display: inline-block; font-size: 0.7rem; background: rgba(92,122,90,0.1); color: var(--sage-dark); padding: 0.3rem 0.8rem; border-radius: 50px; margin-bottom: 0.8rem; font-weight: 500; }
+  .meal-item { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid #f0ece4; }
+  .meal-item:last-child { border: none; }
+  .meal-name { font-size: 0.82rem; font-weight: 500; color: var(--dark); }
+  .meal-cal { font-size: 0.75rem; color: var(--terracotta); font-weight: 600; }
+  .progress-bar { background: #EDE9E0; border-radius: 50px; height: 6px; margin-top: 1.2rem; overflow: hidden; }
+  .progress-fill { height: 100%; width: 68%; background: linear-gradient(90deg, var(--sage-light), var(--sage)); border-radius: 50px; }
+  .progress-label { display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-muted); }
+
+  .float-badge {
+    position: absolute; background: white; border-radius: 14px;
+    padding: 0.7rem 1rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    font-size: 0.8rem; font-weight: 600; color: var(--dark);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .float-badge.b1 { top: 20px; right: -20px; animation: float 3.5s ease-in-out infinite 0.5s; }
+  .float-badge.b2 { bottom: 40px; left: -30px; animation: float 4.5s ease-in-out infinite 1s; }
+  .badge-icon { font-size: 1.2rem; }
+
+  /* STATS */
+  .stats-bar {
+    background: var(--dark); color: white;
+    display: flex; justify-content: center; gap: 5rem;
+    padding: 2rem 4rem; flex-wrap: wrap;
+  }
+  .stat h3 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900; color: var(--sand); }
+  .stat p { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 0.2rem; }
+
+  /* SECTIONS SHARED */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--terracotta); font-weight: 600; margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 2.8rem); font-weight: 900;
+    line-height: 1.2; color: var(--dark); margin-bottom: 1.2rem;
+  }
+  .section-sub { font-size: 1rem; color: var(--text-muted); line-height: 1.7; max-width: 540px; }
+
+  /* GAP SECTION */
+  .gap-section { background: var(--cream); }
+  .gap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3.5rem; }
+  .gap-card {
+    background: white; border-radius: 20px; padding: 1.8rem;
+    border: 1px solid rgba(92,122,90,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .gap-card:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(28,43,26,0.1); }
+  .gap-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .gap-card h4 { font-size: 1rem; font-weight: 600; color: var(--dark); margin-bottom: 0.5rem; }
+  .gap-card p { font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; }
+  .gap-cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* HOW IT WORKS */
+  .how-section { background: var(--dark); color: white; }
+  .how-section .section-title { color: white; }
+  .how-section .section-sub { color: rgba(255,255,255,0.6); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-top: 3.5rem; }
+  .step {
+    background: rgba(255,255,255,0.05); border-radius: 20px; padding: 1.8rem;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: background 0.2s;
+  }
+  .step:hover { background: rgba(255,255,255,0.09); }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900; color: rgba(139,173,137,0.25); line-height: 1;
+    margin-bottom: 0.8rem;
+  }
+  .step-icon { font-size: 1.8rem; margin-bottom: 0.8rem; }
+  .step h4 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: white; }
+  .step p { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+
+  /* COMPARISON */
+  .compare-section { background: var(--cream); }
+  .compare-table {
+    width: 100%; border-collapse: collapse; margin-top: 3rem;
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 10px 40px rgba(28,43,26,0.08);
+  }
+  .compare-table th {
+    background: var(--dark); color: white;
+    padding: 1.2rem 1.5rem; text-align: left; font-size: 0.88rem; font-weight: 600;
+  }
+  .compare-table th:first-child { border-radius: 0; }
+  .compare-table th.highlight { background: var(--sage); }
+  .compare-table td {
+    padding: 1rem 1.5rem; font-size: 0.88rem; color: var(--text);
+    border-bottom: 1px solid #F0EBE0;
+  }
+  .compare-table tr:last-child td { border: none; }
+  .compare-table tr:hover td { background: rgba(92,122,90,0.04); }
+  .check { color: var(--sage); font-size: 1.1rem; }
+  .cross { color: #ccc; font-size: 1.1rem; }
+  .highlight-col { background: rgba(92,122,90,0.06); font-weight: 600; }
+
+  /* FEATURES */
+  .features-section { background: #F0EBE0; }
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .feature-card {
+    background: white; border-radius: 20px; padding: 2rem;
+    border: 1px solid rgba(92,122,90,0.1);
+    transition: all 0.2s;
+  }
+  .feature-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(28,43,26,0.1); }
+  .feature-card.wide { grid-column: span 2; display: flex; gap: 2rem; align-items: center; }
+  .feature-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+  .feature-card h4 { font-size: 1rem; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem; }
+  .feature-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* CTA */
+  .cta-section {
+    background: var(--sage);
+    text-align: center; padding: 6rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: 'NutriCue'; position: absolute;
+    font-family: 'Playfair Display', serif; font-size: 15rem; font-weight: 900;
+    color: rgba(255,255,255,0.05); top: 50%; left: 50%;
+    transform: translate(-50%,-50%); white-space: nowrap; pointer-events: none;
+  }
+  .cta-section .section-title { color: white; position: relative; }
+  .cta-section .section-sub { color: rgba(255,255,255,0.8); margin: 0 auto 2.5rem; position: relative; }
+  .btn-white {
+    background: white; color: var(--sage-dark);
+    padding: 0.9rem 2.5rem; border-radius: 50px;
+    font-size: 1rem; font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    transition: all 0.2s; position: relative;
+  }
+  .btn-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+  /* FOOTER */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.5);
+    text-align: center; padding: 2rem 4rem;
+    font-size: 0.85rem;
+  }
+  footer span { color: var(--sage-light); font-family: 'Playfair Display', serif; font-weight: 700; }
+
+  /* ANIMATIONS */
+  .fade-up { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 6rem 1.5rem 3rem; }
+    .hero-visual { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .stats-bar { gap: 2rem; padding: 2rem 1.5rem; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .gap-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card.wide { flex-direction: column; grid-column: span 1; }
+    .cta-section { padding: 5rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Nutri<span>Cue</span></div>
+  <ul class="nav-links">
+    <li><a href="#gap">Problem</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#compare">Compare</a></li>
+    <li><a href="#features">Features</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Get Early Access</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge"><span></span> AI-Powered Nutrition Intelligence</div>
+    <h1 class="hero-title">Your Diet,<br><em>Truly</em> Personal.</h1>
+    <p class="hero-sub">NutriCue uses your BMI, BMR, age, lifestyle, and medical conditions to automatically generate meal plans — no calorie counting, no guesswork.</p>
+    <div class="hero-btns">
+      <a href="#cta" class="btn-primary">Start Free ↗</a>
+      <a href="#how" class="btn-outline">See How It Works</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="phone-card">
+      <div class="phone-header">
+        <div class="avatar"></div>
+        <div>
+          <h4>Today's Meal Plan</h4>
+          <p>Tailored for Priya, 24 • Weight Loss</p>
+        </div>
+      </div>
+      <span class="meal-tag">🌅 Breakfast</span>
+      <div class="meal-item"><span class="meal-name">Oats with banana & nuts</span><span class="meal-cal">340 kcal</span></div>
+      <div class="meal-item"><span class="meal-name">Green smoothie</span><span class="meal-cal">120 kcal</span></div>
+      <span class="meal-tag" style="margin-top:0.8rem">☀️ Lunch</span>
+      <div class="meal-item"><span class="meal-name">Brown rice + dal + sabzi</span><span class="meal-cal">520 kcal</span></div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <div class="progress-label"><span>Daily Goal: 1480 kcal</span><span>68% done</span></div>
+    </div>
+    <div class="float-badge b1"><span class="badge-icon">🤖</span> AI Chatbot Ready</div>
+    <div class="float-badge b2"><span class="badge-icon">📊</span> BMI · BMR Tracked</div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat"><h3>3+</h3><p>Health metrics analyzed</p></div>
+  <div class="stat"><h3>100%</h3><p>Personalized meal plans</p></div>
+  <div class="stat"><h3>AI</h3><p>Chatbot diet guidance</p></div>
+  <div class="stat"><h3>0</h3><p>Manual meal selection</p></div>
+</div>
+
+<!-- GAP / PROBLEM -->
+<section class="gap-section" id="gap">
+  <div class="fade-up">
+    <div class="section-label">Gap Analysis</div>
+    <h2 class="section-title">What Existing Apps<br>Get Wrong</h2>
+    <p class="section-sub">Today's diet apps are built for counting — not for understanding. Here's what's missing from the market.</p>
+  </div>
+  <div class="gap-grid fade-up">
+    <div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--dark);margin-bottom:1.5rem;">The problems users face every day</h3>
+      <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;">Most diet and fitness apps focus only on <strong>calorie counting, step tracking,</strong> and general diet charts. They do not provide true personalization using BMI, BMR, age, lifestyle, medical conditions, and food preferences.</p>
+      <p style="color:var(--text-muted);line-height:1.8;">Users must choose meals <strong>manually</strong> instead of getting automatic, smart meal plans — wasting time and often making suboptimal choices.</p>
+    </div>
+    <div class="gap-cards-grid">
+      <div class="gap-card"><div class="gap-icon">⚖️</div><h4>No BMI/BMR Use</h4><p>Apps ignore your metabolic rate and body composition in recommendations.</p></div>
+      <div class="gap-card"><div class="gap-icon">🏥</div><h4>Medical Blind Spot</h4><p>Conditions like diabetes, thyroid, and PCOS are never factored in.</p></div>
+      <div class="gap-card"><div class="gap-icon">🍽️</div><h4>Manual Planning</h4><p>You still have to choose every meal yourself — no automation.</p></div>
+      <div class="gap-card"><div class="gap-icon">🌱</div><h4>Generic Diets</h4><p>One-size-fits-all charts that don't account for culture or preference.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="fade-up">
+    <div class="section-label" style="color:var(--sage-light)">How It Works</div>
+    <h2 class="section-title">Four Steps to a<br>Smarter Diet</h2>
+    <p class="section-sub">NutriCue's AI pipeline turns your health data into a ready-to-follow daily meal plan.</p>
+  </div>
+  <div class="steps fade-up">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📋</div>
+      <h4>Input Health Metrics</h4>
+      <p>Enter age, height, weight, BMI, BMR, medical conditions, and food preferences in minutes.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🧠</div>
+      <h4>AI Analysis</h4>
+      <p>Our algorithms process your data and calculate precise caloric and macro targets unique to you.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">🗓️</div>
+      <h4>Auto Meal Plan</h4>
+      <p>Receive a complete personalized daily meal plan — breakfast, lunch, dinner, and snacks.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">💬</div>
+      <h4>AI Chatbot Guidance</h4>
+      <p>Ask the NutriCue chatbot anything — swap meals, get advice, and monitor your progress.</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARISON -->
+<section class="compare-section" id="compare">
+  <div class="fade-up">
+    <div class="section-label">Comparison</div>
+    <h2 class="section-title">NutriCue vs. The Rest</h2>
+    <p class="section-sub">See how NutriCue outperforms popular apps like MyFitnessPal, HealthifyMe, and Lifesum.</p>
+  </div>
+  <table class="compare-table fade-up">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th class="highlight">NutriCue ✦</th>
+        <th>MyFitnessPal</th>
+        <th>HealthifyMe</th>
+        <th>Lifesum</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>BMI & BMR-Based Plans</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td>Medical Condition Awareness</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>Partial</td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td>Auto-Generated Meal Plans</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>Partial</td>
+        <td>Partial</td>
+      </tr>
+      <tr>
+        <td>AI Chatbot for Diet Guidance</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="cross">✗</span></td>
+        <td>Partial</td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td>Food Preference Integration</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td>Basic</td>
+        <td>Basic</td>
+        <td>Basic</td>
+      </tr>
+      <tr>
+        <td>Zero Manual Meal Selection</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+        <td><span class="cross">✗</span></td>
+      </tr>
+      <tr>
+        <td>Real-Time Progress Monitoring</td>
+        <td class="highlight-col"><span class="check">✔</span></td>
+        <td><span class="check">✔</span></td>
+        <td><span class="check">✔</span></td>
+        <td><span class="check">✔</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="fade-up">
+    <div class="section-label">Unique Features</div>
+    <h2 class="section-title">Everything You Need,<br>Nothing You Don't</h2>
+  </div>
+  <div class="features-grid fade-up">
+    <div class="feature-card wide">
+      <div>
+        <div class="feature-icon">🤖</div>
+        <h4>Intelligent AI Meal Engine</h4>
+        <p>NutriCue's core algorithm cross-references your BMI, BMR, lifestyle, goals, and medical conditions to generate a fully customized meal plan — automatically, every single day.</p>
+      </div>
+      <div style="flex-shrink:0;background:var(--cream);border-radius:16px;padding:1.5rem;min-width:180px;text-align:center">
+        <div style="font-size:3rem">🥗</div>
+        <div style="font-size:0.8rem;color:var(--sage-dark);font-weight:600;margin-top:0.5rem">Auto-Generated Daily</div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💬</div>
+      <h4>AI Diet Chatbot</h4>
+      <p>Ask anything about your nutrition, swap meals on the fly, and get instant guidance tailored to your health profile.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📈</div>
+      <h4>Progress Monitoring</h4>
+      <p>Track your nutrition, weight, and health goals over time with visual dashboards that update in real-time.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🩺</div>
+      <h4>Medical Condition Support</h4>
+      <p>Plans adapt for diabetes, thyroid, PCOS, hypertension, and more — keeping your health at the forefront.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌏</div>
+      <h4>Cultural Food Preferences</h4>
+      <p>Vegetarian, vegan, South Indian, North Indian, keto, gluten-free — NutriCue works with your cuisine, not against it.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h4>Real-Time Metric Updates</h4>
+      <p>As your health metrics change, your meal plans automatically adapt — no reconfiguration needed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="section-label" style="color:rgba(255,255,255,0.6)">Get Started</div>
+  <h2 class="section-title">Ready to Eat Smarter?</h2>
+  <p class="section-sub">Join the waitlist for NutriCue and be among the first to experience truly personalized AI nutrition.</p>
+  <a href="#" class="btn-white">Get Early Access →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 <span>NutriCue</span> · AI-Driven Personalized Diet & Nutrition · Built with ❤️ for healthier lives</p>
+</footer>
+
+<script>
+  // Scroll animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
